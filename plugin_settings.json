@@ -27,7 +27,8 @@
     "delaySeconds": 3,
     "recPillScreenName": "HDMI-A-1",
     "recPillX": 816,
-    "recPillY": 222
+    "recPillY": 222,
+    "copyToClipboard": false
   },
   "timeManager": {
     "enabled": true,

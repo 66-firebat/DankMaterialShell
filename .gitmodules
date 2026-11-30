@@ -1,0 +1,3 @@
+[submodule "plugins/screenCaptureToolbar"]
+	path = plugins/screenCaptureToolbar
+	url = https://github.com/JDKamalakar/DMS-ScreenCapture_Toolbar.git
