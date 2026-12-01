@@ -24,11 +24,15 @@
     "isVideoMode": false,
     "captureMode": "monitor",
     "videoFormat": "mp4",
-    "delaySeconds": 3,
-    "recPillScreenName": "HDMI-A-1",
-    "recPillX": 816,
-    "recPillY": 222,
-    "copyToClipboard": false
+    "delaySeconds": 0,
+    "recPillScreenName": "eDP-1",
+    "recPillX": 634,
+    "recPillY": 548,
+    "copyToClipboard": true,
+    "pillOpacity": "0.12",
+    "toolbarOpacity": "0.17",
+    "copyVideoFile": true,
+    "videoCustomPath": ""
   },
   "timeManager": {
     "enabled": true,

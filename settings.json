@@ -768,5 +768,6 @@
   "frameLauncherEmergeSide": "top",
   "frameLauncherArcExtender": true,
   "frameBarInsetPadding": 0,
-  "configVersion": 42
+  "configVersion": 42,
+  "displayShowDisconnected": true
 }
