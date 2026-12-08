@@ -517,15 +517,6 @@
       "showOnLastDisplay": true,
       "leftWidgets": [
         {
-          "id": "battery",
-          "enabled": true,
-          "showBatteryPercent": true,
-          "showBatteryPercentOnlyOnBattery": false,
-          "showBatteryTime": false,
-          "showBatteryTimeOnlyOnBattery": false,
-          "batteryPillPercentSign": false
-        },
-        {
           "id": "spacer",
           "enabled": true,
           "size": 10
@@ -535,7 +526,7 @@
           "enabled": true,
           "showWorkspaceIndex": true,
           "showWorkspaceName": false,
-          "showWorkspacePadding": true,
+          "showWorkspacePadding": false,
           "showWorkspaceApps": false,
           "workspaceDragReorder": true,
           "maxWorkspaceIcons": 1,
@@ -574,7 +565,7 @@
           "workspaceUnfocusedMonitorBorderThickness": 2,
           "workspaceIndicatorStyle": "dots",
           "showSpecialWorkspaces": false,
-          "workspacePaddingCount": 6,
+          "workspacePaddingCount": 2,
           "workspaceIndicatorCompact": false,
           "workspaceIndicatorRoundness": 58
         },
@@ -647,6 +638,20 @@
         {
           "id": "timeManager",
           "enabled": true
+        },
+        {
+          "id": "spacer",
+          "enabled": true,
+          "size": 10
+        },
+        {
+          "id": "battery",
+          "enabled": true,
+          "showBatteryPercent": true,
+          "showBatteryPercentOnlyOnBattery": false,
+          "showBatteryTime": false,
+          "showBatteryTimeOnlyOnBattery": false,
+          "batteryPillPercentSign": false
         }
       ],
       "spacing": 6,
