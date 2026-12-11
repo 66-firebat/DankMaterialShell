@@ -60,5 +60,17 @@
   },
   "fireclocker": {
     "enabled": false
+  },
+  "focusedWindowMarquee": {
+    "enabled": true,
+    "compactMode": true,
+    "showIcon": false,
+    "maxWidth": 600,
+    "marqueeEnabled": true,
+    "marqueeSpeed": 20,
+    "marqueePause": 1000,
+    "marqueeGap": 40,
+    "charLimit": 0,
+    "ellipsis": true
   }
 }

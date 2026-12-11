@@ -535,24 +535,21 @@
           "batteryPillPercentSign": false
         },
         {
+          "id": "clipboard",
+          "enabled": false
+        },
+        {
           "id": "spacer",
           "enabled": true,
           "size": 10
         },
         {
-          "id": "focusedWindow",
-          "enabled": true,
-          "focusedWindowCompactMode": false,
-          "focusedWindowShowIcon": false,
-          "focusedWindowSize": 1
+          "id": "focusedWindowMarquee",
+          "enabled": true
         },
         {
           "id": "dankKDEConnect",
           "enabled": true
-        },
-        {
-          "id": "clipboard",
-          "enabled": false
         }
       ],
       "centerWidgets": [],
@@ -711,7 +708,9 @@
       "attachToScreenEdge": false,
       "widgetStyle": "segments",
       "island": false,
-      "dot": false
+      "dot": false,
+      "centerOverflowMode": "auto",
+      "leftOverflowPosition": 5
     }
   ],
   "desktopWidgetInstances": [

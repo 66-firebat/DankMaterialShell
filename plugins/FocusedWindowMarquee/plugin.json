@@ -1,0 +1,13 @@
+{
+  "id": "focusedWindowMarquee",
+  "name": "Focused Window Marquee",
+  "description": "Drop-in focused-window bar widget with marquee scrolling and character-limit truncation.",
+  "version": "1.0.0",
+  "author": "fireshark",
+  "icon": "swap_horiz",
+  "type": "widget",
+  "capabilities": ["dankbar-widget"],
+  "component": "./FocusedWindowMarquee.qml",
+  "settings": "./FocusedWindowMarqueeSettings.qml",
+  "permissions": ["settings_read", "settings_write"]
+}
