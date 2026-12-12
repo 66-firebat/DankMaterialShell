@@ -92,7 +92,7 @@ PluginSettings {
         description: "Maximum pill content width before marquee/clipping applies"
         defaultValue: 280
         minimum: 60
-        maximum: 600
+        maximum: 1200
         unit: "px"
     }
 

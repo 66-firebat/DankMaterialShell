@@ -65,7 +65,7 @@
     "enabled": true,
     "compactMode": true,
     "showIcon": false,
-    "maxWidth": 600,
+    "maxWidth": 800,
     "marqueeEnabled": true,
     "marqueeSpeed": 20,
     "marqueePause": 1000,
