@@ -2,7 +2,7 @@
   "id": "focusedWindowMarquee",
   "name": "Focused Window Marquee",
   "description": "Drop-in focused-window bar widget with marquee scrolling and character-limit truncation.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "fireshark",
   "icon": "swap_horiz",
   "type": "widget",

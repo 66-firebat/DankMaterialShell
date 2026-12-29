@@ -87,6 +87,9 @@ FocusedWindowMarquee/
 | `marqueeGap` | int | `40` | **new** (px) — bounce only: overscroll past the end of the text |
 | `loopDelimiter` | string | `" "` | **new** — loop only: string placed between repeated titles (the full separator always ends with a space) |
 | `loopDelimiterCount` | int | `8` | **new** — loop only: how many delimiters between repeats |
+| `maxBarWidth` | bool | `false` | **new** — fill all free bar space (horizontal bars) |
+| `minBarWidth` | int | `120` | **new** (px) — max-width mode: smallest pill width before overflowing |
+| `textAlign` | string | `"left"` | **new** — max-width mode: `left` / `center` / `right` |
 | `charLimit` | int | `0` | **new** (0 = unlimited) |
 | `ellipsis` | bool | `true` | **new** |
 | `fontSize` | int | `0` | **new** (0 = auto / bar default) |
@@ -117,6 +120,33 @@ FocusedWindowMarquee/
 Animations are never modified while running: any setting/title/width change
 restarts them from x = 0 with the current values, and disabling scrolling
 stops them immediately.
+
+## Max bar width
+
+With **Max Bar Width** on, the pill takes all free space in the bar up to the
+next section (minus the normal widget gap). It uses DMS's internal
+flexible-widget protocol, the same one the built-in `focusedWindow` and Media
+widgets use:
+
+| Property | Direction | Value |
+|---|---|---|
+| `naturalPrimarySize` | widget → bar | the screen width ("as much as possible") |
+| `minimumPrimarySize` | widget → bar | `minBarWidth` |
+| `allottedPrimarySize` | bar → widget | the largest width that fits |
+
+The bar's resolver (`Modules/DBar/OverflowLayout.js`, `shrinkToFit`) shrinks
+flexible widgets before moving anything into overflow, so the pill gives way
+to other widgets rather than pushing them off the bar. If even `minBarWidth`
+doesn't fit, the pill moves into the overflow menu like any other widget.
+
+- The pill stays full width (empty) when no window is focused, so the bar
+  layout doesn't jump.
+- The title is placed by `textAlign`; it only scrolls when it's longer than
+  the allotted space. `maxWidth` is ignored in this mode.
+- Until the bar's first layout pass (or inside the overflow popup) no size is
+  allotted, so the pill uses `minBarWidth`.
+- This protocol is shell-internal, not plugin API. If a DMS update drops it,
+  `allottedPrimarySize` stays 0 and the pill simply sits at `minBarWidth`.
 
 ## Caveats / notes
 

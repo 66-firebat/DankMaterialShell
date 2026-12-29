@@ -123,7 +123,17 @@ PluginSettings {
     }
 
     // ── Sizing ───────────────────────────────────────────────────────────────
+    ToggleSetting {
+        id: maxBarWidthSetting
+        settingKey: "maxBarWidth"
+        label: "Max Bar Width"
+        description: "Fill all free space in the bar up to the next section, without pushing other widgets into overflow (horizontal bars only)"
+        defaultValue: false
+    }
+
+    // Normal sizing only
     SliderSetting {
+        visible: !maxBarWidthSetting.value
         settingKey: "maxWidth"
         label: "Maximum Width"
         description: "Maximum pill content width before marquee/clipping applies"
@@ -131,6 +141,31 @@ PluginSettings {
         minimum: 60
         maximum: 1200
         unit: "px"
+    }
+
+    // Max bar width only
+    SliderSetting {
+        visible: maxBarWidthSetting.value
+        settingKey: "minBarWidth"
+        label: "Minimum Width"
+        description: "Smallest the pill may shrink to when the bar is crowded; below this it moves into the overflow menu"
+        defaultValue: 120
+        minimum: 20
+        maximum: 800
+        unit: "px"
+    }
+
+    SelectionSetting {
+        visible: maxBarWidthSetting.value
+        settingKey: "textAlign"
+        label: "Text Alignment"
+        description: "Where the title sits inside the full-width pill"
+        options: [
+            { label: "Left", value: "left" },
+            { label: "Center", value: "center" },
+            { label: "Right", value: "right" }
+        ]
+        defaultValue: "left"
     }
 
     // ── Font ────────────────────────────────────────────────────────────────

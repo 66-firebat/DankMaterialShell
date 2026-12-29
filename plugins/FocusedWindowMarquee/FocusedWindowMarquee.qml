@@ -37,6 +37,9 @@ import qs.Modules.Plugins
     marqueeMode           — NEW: "bounce" (back and forth) or "loop" (wrap-around)
     marqueePause          — NEW: pause at each end (bounce) / once per cycle (loop), ms
     marqueeGap            — NEW: extra scroll past the end of the text (bounce, px)
+    maxBarWidth           — NEW: fill all free bar space (flexible-widget protocol)
+    minBarWidth           — NEW: smallest pill width in max mode before overflowing (px)
+    textAlign             — NEW: left / center / right placement inside a wide pill
     loopDelimiter         — NEW: string placed between repeated copies (loop)
     loopDelimiterCount    — NEW: how many delimiters between copies (loop)
     charLimit             — NEW: truncate text to N chars (0 = no limit)
@@ -111,6 +114,49 @@ PluginComponent {
         const s = loopDelimiter.repeat(Math.max(0, loopDelimiterCount));
         return s.endsWith(" ") ? s : s + " ";
     }
+
+    // ── Max bar width ────────────────────────────────────────────────────────
+    // When on, the pill fills all free space in the bar up to the next
+    // section, using DMS's flexible-widget protocol (the same one the built-in
+    // focusedWindow and Media widgets use):
+    //   widget → bar:  naturalPrimarySize  (size it wants)
+    //                  minimumPrimarySize  (size it can live with)
+    //   bar → widget:  allottedPrimarySize (largest size that fits)
+    // The resolver (Modules/DBar/OverflowLayout.js shrinkToFit) shrinks
+    // flexible widgets before pushing anything into overflow, so asking for
+    // the whole screen width yields "everything that's free".
+    property bool maxBarWidth: pluginData.maxBarWidth === true
+
+    property int minBarWidth: pluginData.minBarWidth !== undefined
+                              ? pluginData.minBarWidth
+                              : 120
+
+    property string textAlign: ["left", "center", "right"].includes(pluginData.textAlign)
+                               ? pluginData.textAlign
+                               : "left"
+
+    // Horizontal bars only; vertical bars keep the normal sizing.
+    readonly property bool fillMode: maxBarWidth && !isVerticalOrientation
+
+    // Set by the bar host (SurfaceWidgetHost binds it when the property
+    // exists). 0 before the first layout pass, or inside the overflow popup.
+    property real allottedPrimarySize: 0
+
+    // Must never depend on allottedPrimarySize, or the two would feed back
+    // into each other. Outside fill mode the widget is non-flexible: it asks
+    // for exactly its current size, same as not declaring these at all.
+    readonly property real naturalPrimarySize: fillMode
+                                               ? Math.max(minBarWidth, parentScreen?.width ?? 4000)
+                                               : (isVerticalOrientation ? height : width)
+    readonly property real minimumPrimarySize: fillMode ? minBarWidth : naturalPrimarySize
+
+    // Same padding BarPill adds on each side of the content.
+    readonly property real pillPadding: Theme.snap((barConfig?.widgetPadding ?? SettingsData.barWidgetPaddingDefault) * (widgetThickness / 30),
+                                                   parentScreen ? CompositorService.getScreenScale(parentScreen) : 1)
+
+    // Content width in fill mode. Until the bar allots a size, use the
+    // minimum: the pill must be non-zero to take part in layout at all.
+    readonly property real fillContentWidth: Math.max(0, (allottedPrimarySize > 0 ? allottedPrimarySize : minBarWidth) - pillPadding * 2)
 
     property int charLimit: pluginData.charLimit !== undefined
                             ? pluginData.charLimit
@@ -321,12 +367,21 @@ PluginComponent {
     // pills share one implementation.
     horizontalBarPill: Component {
         Item {
+            id: hPill
             // BasePill reads implicitWidth/implicitHeight to size the pill.
-            implicitWidth: root.hasWindowsOnCurrentWorkspace ? root.contentWidth() : 0
+            // Fill mode: always the allotted width, even with no focused
+            // window (an empty full-width pill keeps the bar layout stable).
+            implicitWidth: root.fillMode
+                           ? root.fillContentWidth
+                           : (root.hasWindowsOnCurrentWorkspace ? root.contentWidth() : 0)
             implicitHeight: root.widgetThickness
 
             Row {
-                anchors.centerIn: parent
+                id: hRow
+                anchors.verticalCenter: parent.verticalCenter
+                // Outside fill mode the row is exactly as wide as the pill, so
+                // this is always 0 there.
+                x: root.alignedX(hPill.implicitWidth, hRow.width)
                 spacing: Theme.spacingS
 
                 AppIconRenderer {
@@ -410,16 +465,35 @@ PluginComponent {
         return themeTextMetrics.advanceWidth;
     }
 
-    // The clip region width: as wide as the text, but capped at effectiveMaxWidth.
-    // This lets short titles keep their natural (compact) width while long
-    // titles fill up to the cap and enable marquee scrolling.
+    // Space taken by the optional icon plus the row spacing after it.
+    function iconSpace(): real {
+        return showIcon ? 18 + Theme.spacingS : 0;
+    }
+
+    // Width available for the text before clipping/marquee kicks in.
+    function textBudget(): real {
+        return fillMode ? Math.max(0, fillContentWidth - iconSpace()) : effectiveMaxWidth;
+    }
+
+    // The clip region width: as wide as the text, capped at the budget.
+    // Short titles keep their natural width; long titles fill the budget and
+    // scroll (if marquee is enabled).
     function clipWidth(): real {
-        return Math.min(labelWidth(), effectiveMaxWidth);
+        return Math.min(labelWidth(), textBudget());
     }
 
     // Total content width = optional icon + spacing + clipped text.
     function contentWidth(): real {
-        const icon = showIcon ? 18 + Theme.spacingS : 0;
-        return Math.max(0, icon + clipWidth());
+        return Math.max(0, iconSpace() + clipWidth());
+    }
+
+    // X offset of the content row inside a pill of width `outer`.
+    function alignedX(outer, inner): real {
+        const free = Math.max(0, outer - inner);
+        if (textAlign === "center")
+            return Math.round(free / 2);
+        if (textAlign === "right")
+            return free;
+        return 0;
     }
 }

@@ -73,7 +73,8 @@
     "charLimit": 0,
     "ellipsis": true,
     "marqueeMode": "loop",
-    "loopDelimiter": " -",
-    "loopDelimiterCount": 3
+    "loopDelimiter": " ⟫",
+    "loopDelimiterCount": 1,
+    "maxBarWidth": true
   }
 }
