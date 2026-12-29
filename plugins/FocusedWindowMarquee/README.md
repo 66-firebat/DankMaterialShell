@@ -68,7 +68,8 @@ the built-in widget on Hyprland, Niri, and wlroots-tiling setups.
 ```
 FocusedWindowMarquee/
   plugin.json                     # manifest (type: widget, settings_write)
-  FocusedWindowMarquee.qml        # the bar widget (window tracking + marquee/truncate)
+  FocusedWindowMarquee.qml        # the bar widget (window tracking + text/truncation)
+  MarqueeLabel.qml                # clipped label with bounce/loop scrolling (shared by both pills)
   FocusedWindowMarqueeSettings.qml# settings UI (PluginSettings)
 ```
 
@@ -80,9 +81,12 @@ FocusedWindowMarquee/
 | `showIcon` | bool | `false` | `focusedWindowShowIcon` |
 | `maxWidth` | int | `280` | — (new; built-in hardcodes 250/280) |
 | `marqueeEnabled` | bool | `false` | **new** |
+| `marqueeMode` | string | `"bounce"` | **new** — `"bounce"` (back and forth) or `"loop"` (continuous wrap-around) |
 | `marqueeSpeed` | int | `40` | **new** (px/s) |
-| `marqueePause` | int | `1000` | **new** (ms) |
-| `marqueeGap` | int | `40` | **new** (px) |
+| `marqueePause` | int | `1000` | **new** (ms) — at each end (bounce) / once per cycle (loop) |
+| `marqueeGap` | int | `40` | **new** (px) — bounce only: overscroll past the end of the text |
+| `loopDelimiter` | string | `" "` | **new** — loop only: string placed between repeated titles (the full separator always ends with a space) |
+| `loopDelimiterCount` | int | `8` | **new** — loop only: how many delimiters between repeats |
 | `charLimit` | int | `0` | **new** (0 = unlimited) |
 | `ellipsis` | bool | `true` | **new** |
 | `fontSize` | int | `0` | **new** (0 = auto / bar default) |
@@ -100,6 +104,19 @@ FocusedWindowMarquee/
 3. Enable the plugin and add `focusedWindowMarquee` to a DankBar section
    (replacing the built-in `focusedWindow` if desired).
 4. Configure the marquee/truncation behavior in the plugin's settings page.
+
+## Scroll modes
+
+- **Marquee (bounce):** pause → scroll left until the end of the title (+ `marqueeGap`)
+  is visible → pause → scroll back → repeat.
+- **Loop:** the title is rendered as `title + delimiter×count + title`. It scrolls
+  left by exactly one `title + separator` width and snaps back to the start,
+  which looks identical, so the motion appears continuous. `marqueePause` is
+  applied once per cycle.
+
+Animations are never modified while running: any setting/title/width change
+restarts them from x = 0 with the current values, and disabling scrolling
+stops them immediately.
 
 ## Caveats / notes
 

@@ -38,9 +38,21 @@ PluginSettings {
         defaultValue: false
     }
 
+    SelectionSetting {
+        id: modeSetting
+        settingKey: "marqueeMode"
+        label: "Scroll Style"
+        description: "Marquee scrolls to the end and back; Loop scrolls continuously, repeating the title"
+        options: [
+            { label: "Marquee (back and forth)", value: "bounce" },
+            { label: "Loop (continuous)", value: "loop" }
+        ]
+        defaultValue: "bounce"
+    }
+
     SliderSetting {
         settingKey: "marqueeSpeed"
-        label: "Marquee Speed"
+        label: "Scroll Speed"
         description: "Scroll speed in pixels per second"
         defaultValue: 40
         minimum: 5
@@ -50,22 +62,47 @@ PluginSettings {
 
     SliderSetting {
         settingKey: "marqueePause"
-        label: "Marquee Pause"
-        description: "Pause duration at the start and end of each loop"
+        label: "Pause"
+        description: modeSetting.value === "loop"
+                     ? "Pause before each loop cycle starts"
+                     : "Pause at the start and end of each scroll"
         defaultValue: 1000
         minimum: 0
         maximum: 5000
         unit: "ms"
     }
 
+    // Marquee (bounce) only
     SliderSetting {
+        visible: modeSetting.value !== "loop"
         settingKey: "marqueeGap"
-        label: "Marquee Gap"
-        description: "Spacing between the end of the text and the start of the next repeat"
+        label: "End Overscroll"
+        description: "Extra distance to scroll past the end of the title before turning back"
         defaultValue: 40
         minimum: 0
         maximum: 200
         unit: "px"
+    }
+
+    // Loop only
+    StringSetting {
+        visible: modeSetting.value === "loop"
+        settingKey: "loopDelimiter"
+        label: "Loop Delimiter"
+        description: "Character (or string) placed between repeated titles. Default is a single space. A trailing space is always added after the last delimiter if missing"
+        placeholder: "(space)"
+        defaultValue: " "
+    }
+
+    SliderSetting {
+        visible: modeSetting.value === "loop"
+        settingKey: "loopDelimiterCount"
+        label: "Delimiter Count"
+        description: "How many delimiters to place between repeated titles"
+        defaultValue: 8
+        minimum: 0
+        maximum: 50
+        unit: "×"
     }
 
     SliderSetting {

@@ -34,8 +34,11 @@ import qs.Modules.Plugins
     maxWidth              — hard cap on the pill content width (px)
     marqueeEnabled        — NEW: scroll long text when enabled
     marqueeSpeed          — NEW: scroll speed (px/s)
-    marqueePause          — NEW: pause at the start/end of the loop (ms)
-    marqueeGap            — NEW: gap between repeats (px)
+    marqueeMode           — NEW: "bounce" (back and forth) or "loop" (wrap-around)
+    marqueePause          — NEW: pause at each end (bounce) / once per cycle (loop), ms
+    marqueeGap            — NEW: extra scroll past the end of the text (bounce, px)
+    loopDelimiter         — NEW: string placed between repeated copies (loop)
+    loopDelimiterCount    — NEW: how many delimiters between copies (loop)
     charLimit             — NEW: truncate text to N chars (0 = no limit)
     ellipsis              — NEW: append "…" when truncating
 
@@ -88,6 +91,26 @@ PluginComponent {
     property int marqueeGap: pluginData.marqueeGap !== undefined
                              ? pluginData.marqueeGap
                              : 40
+
+    // "bounce" = scroll to the end and back; "loop" = continuous wrap-around.
+    property string marqueeMode: pluginData.marqueeMode === "loop" ? "loop" : "bounce"
+
+    // Loop mode: string placed between repeated copies, and how many times.
+    property string loopDelimiter: pluginData.loopDelimiter !== undefined
+                                   ? String(pluginData.loopDelimiter)
+                                   : " "
+
+    property int loopDelimiterCount: pluginData.loopDelimiterCount !== undefined
+                                     ? pluginData.loopDelimiterCount
+                                     : 8
+
+    // Full separator between repeats. Always ends with a space so the next
+    // copy of the title never butts against the delimiter (only added when
+    // the repeated string doesn't already end in one).
+    readonly property string loopSeparator: {
+        const s = loopDelimiter.repeat(Math.max(0, loopDelimiterCount));
+        return s.endsWith(" ") ? s : s + " ";
+    }
 
     property int charLimit: pluginData.charLimit !== undefined
                             ? pluginData.charLimit
@@ -294,26 +317,18 @@ PluginComponent {
     readonly property string appInitial: appName ? appName.charAt(0).toUpperCase() : "?"
 
     // ── Bar pills ────────────────────────────────────────────────────────────
+    // Text rendering, clipping and scrolling live in MarqueeLabel.qml so both
+    // pills share one implementation.
     horizontalBarPill: Component {
         Item {
-            // BasePill reads `implicitWidth`/`implicitHeight` to size the pill
-            // and centers its content. We must mirror the built-in FocusedApp
-            // layout: implicitWidth = content width, Row centered in parent.
-            implicitWidth: {
-                if (!root.hasWindowsOnCurrentWorkspace)
-                    return 0;
-                return root.contentWidth();
-            }
+            // BasePill reads implicitWidth/implicitHeight to size the pill.
+            implicitWidth: root.hasWindowsOnCurrentWorkspace ? root.contentWidth() : 0
             implicitHeight: root.widgetThickness
 
             Row {
-                id: hRow
                 anchors.centerIn: parent
                 spacing: Theme.spacingS
 
-                // Optional icon (focusedWindowShowIcon): use DMS AppIconRenderer
-                // which handles material glyphs, filesystem icons, and falls back
-                // to a letter tile.
                 AppIconRenderer {
                     visible: root.showIcon && root.hasWindowsOnCurrentWorkspace
                     width: 18
@@ -324,83 +339,32 @@ PluginComponent {
                     iconColor: Theme.widgetTextColor
                 }
 
-                Item {
-                    id: hClip
+                MarqueeLabel {
                     width: root.clipWidth()
                     height: root.widgetThickness
-                    clip: true
-                    onWidthChanged: hMarquee.recalc()
-
-                    Text {
-                        id: hLabel
-                        text: root.displayText
-                        color: Theme.widgetTextColor
-                        font.pixelSize: root.effectiveFontSize
-                        font.family: root.effectiveFontFamily
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: root.hasWindowsOnCurrentWorkspace
-                        x: 0
-
-                        // Marquee: only when enabled and text overflows clip.
-                        SequentialAnimation on x {
-                            id: hMarquee
-                            running: false
-                            loops: Animation.Infinite
-                            property real distance: 0
-
-                            function recalc() {
-                                if (!root.marqueeEnabled) return;
-                                const overflow = root.labelWidth() - hClip.width;
-                                if (overflow <= 0) {
-                                    stop();
-                                    hLabel.x = 0;
-                                    return;
-                                }
-                                distance = overflow + root.marqueeGap;
-                                if (!running)
-                                    running = true;
-                            }
-
-                            PauseAnimation { duration: root.marqueePause }
-                            NumberAnimation {
-                                target: hLabel
-                                property: "x"
-                                from: 0
-                                to: -hMarquee.distance
-                                duration: hMarquee.distance > 0 ? (hMarquee.distance / root.marqueeSpeed) * 1000 : 0
-                                easing.type: Easing.Linear
-                            }
-                            PauseAnimation { duration: root.marqueePause }
-                            NumberAnimation {
-                                target: hLabel
-                                property: "x"
-                                from: -hMarquee.distance
-                                to: 0
-                                duration: hMarquee.distance > 0 ? (hMarquee.distance / root.marqueeSpeed) * 1000 : 0
-                                easing.type: Easing.Linear
-                            }
-                        }
-
-                        onImplicitWidthChanged: hMarquee.recalc()
-                        onTextChanged: hMarquee.recalc()
-                        Component.onCompleted: hMarquee.recalc()
-                    }
+                    visible: root.hasWindowsOnCurrentWorkspace
+                    text: root.displayText
+                    color: Theme.widgetTextColor
+                    pixelSize: root.effectiveFontSize
+                    fontFamily: root.effectiveFontFamily
+                    marqueeEnabled: root.marqueeEnabled
+                    mode: root.marqueeMode
+                    speed: root.marqueeSpeed
+                    pause: root.marqueePause
+                    gap: root.marqueeGap
+                    separator: root.loopSeparator
                 }
             }
         }
     }
 
+    // Vertical bars: text stays upright (see README caveats).
     verticalBarPill: Component {
         Item {
             implicitWidth: root.widgetThickness
-            implicitHeight: {
-                if (!root.hasWindowsOnCurrentWorkspace)
-                    return 0;
-                return root.contentWidth();
-            }
+            implicitHeight: root.hasWindowsOnCurrentWorkspace ? root.contentWidth() : 0
 
             Row {
-                id: vRow
                 anchors.centerIn: parent
                 spacing: Theme.spacingS
 
@@ -414,66 +378,20 @@ PluginComponent {
                     iconColor: Theme.widgetTextColor
                 }
 
-                Item {
-                    id: vClip
+                MarqueeLabel {
                     width: root.clipWidth()
                     height: root.widgetThickness
-                    clip: true
-                    onWidthChanged: vMarquee.recalc()
-
-                    Text {
-                        id: vLabel
-                        text: root.displayText
-                        color: Theme.widgetTextColor
-                        font.pixelSize: root.effectiveFontSize
-                        font.family: root.effectiveFontFamily
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: root.hasWindowsOnCurrentWorkspace
-                        x: 0
-
-                        SequentialAnimation on x {
-                            id: vMarquee
-                            running: false
-                            loops: Animation.Infinite
-                            property real distance: 0
-
-                            function recalc() {
-                                if (!root.marqueeEnabled) return;
-                                const overflow = root.labelWidth() - vClip.width;
-                                if (overflow <= 0) {
-                                    stop();
-                                    vLabel.x = 0;
-                                    return;
-                                }
-                                distance = overflow + root.marqueeGap;
-                                if (!running)
-                                    running = true;
-                            }
-
-                            PauseAnimation { duration: root.marqueePause }
-                            NumberAnimation {
-                                target: vLabel
-                                property: "x"
-                                from: 0
-                                to: -vMarquee.distance
-                                duration: vMarquee.distance > 0 ? (vMarquee.distance / root.marqueeSpeed) * 1000 : 0
-                                easing.type: Easing.Linear
-                            }
-                            PauseAnimation { duration: root.marqueePause }
-                            NumberAnimation {
-                                target: vLabel
-                                property: "x"
-                                from: -vMarquee.distance
-                                to: 0
-                                duration: vMarquee.distance > 0 ? (vMarquee.distance / root.marqueeSpeed) * 1000 : 0
-                                easing.type: Easing.Linear
-                            }
-                        }
-
-                        onImplicitWidthChanged: vMarquee.recalc()
-                        onTextChanged: vMarquee.recalc()
-                        Component.onCompleted: vMarquee.recalc()
-                    }
+                    visible: root.hasWindowsOnCurrentWorkspace
+                    text: root.displayText
+                    color: Theme.widgetTextColor
+                    pixelSize: root.effectiveFontSize
+                    fontFamily: root.effectiveFontFamily
+                    marqueeEnabled: root.marqueeEnabled
+                    mode: root.marqueeMode
+                    speed: root.marqueeSpeed
+                    pause: root.marqueePause
+                    gap: root.marqueeGap
+                    separator: root.loopSeparator
                 }
             }
         }

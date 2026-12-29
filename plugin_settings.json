@@ -24,7 +24,7 @@
     "isVideoMode": false,
     "captureMode": "monitor",
     "videoFormat": "mp4",
-    "delaySeconds": 0,
+    "delaySeconds": 3,
     "recPillScreenName": "eDP-1",
     "recPillX": 634,
     "recPillY": 548,
@@ -68,9 +68,12 @@
     "maxWidth": 800,
     "marqueeEnabled": true,
     "marqueeSpeed": 20,
-    "marqueePause": 1000,
+    "marqueePause": 0,
     "marqueeGap": 40,
     "charLimit": 0,
-    "ellipsis": true
+    "ellipsis": true,
+    "marqueeMode": "loop",
+    "loopDelimiter": " -",
+    "loopDelimiterCount": 3
   }
 }
